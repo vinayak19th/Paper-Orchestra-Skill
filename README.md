@@ -1,6 +1,28 @@
 # PaperOrchestra for agent harnesses
 
-[PaperOrchestra](https://github.com/google-research/paper-orchestra) turns research ideas and experiment logs into LaTeX papers. This port puts the orchestration in one [Agent Skill](paper-orchestra/SKILL.md), with eight [role definitions](paper-orchestra/agents/) that use your harness's model and tools. The core skill contains the manuscript workflow, handoff formats, templates, and a LaTeX build helper. The bundle also includes batch and retry skills and an optional browser launcher.
+[PaperOrchestra](https://github.com/google-research/paper-orchestra) turns research ideas and experiment logs into LaTeX papers. This port puts the orchestration in one [Agent Skill](skills/paper-orchestra/SKILL.md), with eight [role definitions](skills/paper-orchestra/agents/) that use your harness's model and tools. The core skill contains the manuscript workflow, handoff formats, templates, and a LaTeX build helper. The bundle also includes batch and retry skills and an optional browser launcher.
+
+## Install with npx
+
+From your research project, use Node.js 22.20 or later to install the manuscript, batch, and retry skills. This example targets Claude Code, Codex, and Antigravity. Select the harnesses you use.
+
+```sh
+npx skills add MPSLab-ASU/Paper-Orchestra-Skill --skill '*' -a claude-code -a codex -a antigravity -y
+```
+
+Use your existing GitHub credentials if the repository requires access. To install from a local checkout, pass its directory to the same command.
+
+```sh
+npx skills add /path/to/paper-orchestra-skill --skill '*' -a codex -y
+```
+
+Keep the three skills installed together so the batch and retry scripts can find their sibling skills. The core workflow can use its bundled role instructions directly. For native named subagents, run the checkout's installer with `--agents-only` after the project-level npx install. Match the harness argument to the npx targets.
+
+```sh
+python /path/to/paper-orchestra-skill/install.py codex --agents-only --project .
+```
+
+Use `claude` for Claude Code, `agy` for Antigravity, or `all` if you installed the skills for all three. The checkout also contains the Conda environment files and optional Streamlit app. [Vercel Skills CLI reference](https://github.com/vercel-labs/skills/blob/main/docs/commands.md#skills-add)
 
 ## Environment
 
@@ -25,9 +47,9 @@ The Draw.io source workflow uses Python. Native figure export uses Draw.io Deskt
 
 ## Run it
 
-From an agent session with access to the skill and your project, ask the agent to read `/path/to/paper-orchestra-skill/paper-orchestra/SKILL.md` and follow it. This works with any harness that can read the files. A harness with filesystem and command tools can produce the LaTeX files and run the build. Scholarly search, subagents, and figure generation use the tools available in the session.
+From an agent session with access to the skill and your project, ask the agent to read `/path/to/paper-orchestra-skill/skills/paper-orchestra/SKILL.md` and follow it. This works with any harness that can read the files. A harness with filesystem and command tools can produce the LaTeX files and run the build. Scholarly search, subagents, and figure generation use the tools available in the session.
 
-To register the skill and named subagents with your harness, install them into the project that holds your research material. Run the installer from the activated environment.
+You can also install the skills and native agent registrations together from a checkout with Python. Run this from the activated environment.
 
 ```sh
 python /path/to/paper-orchestra-skill/install.py all --project /path/to/research-project
@@ -51,13 +73,13 @@ For a single phase, name the phase and supply its inputs, for example, ask for t
 
 ## Batch runs and retries
 
-Use the orchestration agent for multiple independent papers or unattended retry. Put the inputs and headless harness command in a [batch manifest](paper-orchestra-batch/references/manifest.md). Run the batch script from a terminal or ask the agent to run it.
+Use the orchestration agent for multiple independent papers or unattended retry. Put the inputs and headless harness command in a [batch manifest](skills/paper-orchestra-batch/references/manifest.md). Run the batch script from a terminal or ask the agent to run it.
 
 ```sh
-python /path/to/paper-orchestra-skill/paper-orchestra-batch/scripts/run_batch.py batch.json --workers 2 --attempts 3
+python /path/to/paper-orchestra-skill/skills/paper-orchestra-batch/scripts/run_batch.py batch.json --workers 2 --attempts 3
 ```
 
-Reruns skip completed papers with matching job settings. For one job, use the [retry skill](paper-orchestra-retry/SKILL.md).
+Reruns skip completed papers with matching job settings. For one job, use the [retry skill](skills/paper-orchestra-retry/SKILL.md).
 
 ## Editable figures
 
@@ -77,4 +99,4 @@ The port uses harness tools for research and writing and uses staged manuscript 
 
 ## Attribution
 
-Adapted from [PaperOrchestra by Song, Song, Pfister, and Yoon](https://github.com/google-research/paper-orchestra/tree/290527df7be696e772d2adff1ee257cfe2224bc5). The upstream pipeline is © 2026 Google LLC. The bundled venue kits retain their upstream notices. See the [Apache 2.0 license](paper-orchestra/LICENSE).
+Adapted from [PaperOrchestra by Song, Song, Pfister, and Yoon](https://github.com/google-research/paper-orchestra/tree/290527df7be696e772d2adff1ee257cfe2224bc5). The upstream pipeline is © 2026 Google LLC. The bundled venue kits retain their upstream notices. See the [Apache 2.0 license](skills/paper-orchestra/LICENSE).

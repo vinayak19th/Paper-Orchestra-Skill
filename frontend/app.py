@@ -13,7 +13,7 @@ import streamlit as st
 
 
 ROOT = Path(__file__).resolve().parent.parent
-BATCH = ROOT / "paper-orchestra-batch/scripts/run_batch.py"
+BATCH = ROOT / "skills/paper-orchestra-batch/scripts/run_batch.py"
 VENUES = {"article": "General article", "cvpr2025": "CVPR 2025", "iclr2025": "ICLR 2025"}
 FIGURE_TYPES = {".drawio", ".pdf", ".png", ".jpg", ".jpeg", ".svg"}
 

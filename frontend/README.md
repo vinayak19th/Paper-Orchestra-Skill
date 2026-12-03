@@ -12,6 +12,6 @@ python -m streamlit run /path/to/paper-orchestra-skill/frontend/app.py --server.
 ```
 
 In PowerShell, set `$env:PAPER_ORCHESTRA_WORKER` instead of using `export`.
-The environment variable should contain your configured harness command as a JSON array. The [manifest reference](../paper-orchestra-batch/references/manifest.md) gives equivalents for Claude Code, Antigravity, and custom runners. The launcher's worker uses the selected harness's credentials and local tool permissions. For new figures, make drawio-skill available to that worker and install the Draw.io export tools if you want rendered figures. For a PDF build, use the [PDF Conda layer and a host TeX distribution](../README.md#environment).
+The environment variable should contain your configured harness command as a JSON array. The [manifest reference](../skills/paper-orchestra-batch/references/manifest.md) gives equivalents for Claude Code, Antigravity, and custom runners. The launcher's worker uses the selected harness's credentials and local tool permissions. For new figures, make drawio-skill available to that worker and install the Draw.io export tools if you want rendered figures. For a PDF build, use the [PDF Conda layer and a host TeX distribution](../README.md#environment).
 
 Use the **Generate manuscript** form to start a job. Its materials, transcripts, and results are saved in `.paper-orchestra-runs/` under the research project. The app is a local interface to a worker that runs with your account's permissions. For ongoing programmatic runs, use the scripts directly.

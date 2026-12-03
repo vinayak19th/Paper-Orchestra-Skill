@@ -5,7 +5,7 @@ import json
 from pathlib import Path
 
 
-ROOT = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parent / "skills"
 SKILL = ROOT / "paper-orchestra"
 SKILLS = (SKILL, ROOT / "paper-orchestra-batch", ROOT / "paper-orchestra-retry")
 HARNESS_PATHS = {
@@ -52,18 +52,19 @@ def native_agent(harness, role, skill_path):
     )
 
 
-def installation(harnesses):
+def installation(harnesses, *, agents_only=False):
     files = {}
     for harness in harnesses:
         skills_dir, agents_dir = HARNESS_PATHS[harness]
         skill_path = skills_dir / SKILL.name
-        for skill in SKILLS:
-            for source in skill.rglob("*"):
-                relative = source.relative_to(skill)
-                if any(part.startswith(".") or part == "__pycache__" for part in relative.parts):
-                    continue
-                if source.is_file():
-                    files[skills_dir / skill.name / relative] = source.read_bytes()
+        if not agents_only:
+            for skill in SKILLS:
+                for source in skill.rglob("*"):
+                    relative = source.relative_to(skill)
+                    if any(part.startswith(".") or part == "__pycache__" for part in relative.parts):
+                        continue
+                    if source.is_file():
+                        files[skills_dir / skill.name / relative] = source.read_bytes()
 
         for role in sorted((SKILL / "agents").glob("*.md")):
             filename = role.with_suffix(".toml").name if harness == "codex" else role.name
@@ -96,17 +97,40 @@ def install(project, files):
     return len(pending)
 
 
+def check_installed_skills(project, harnesses):
+    checked = set()
+    for harness in harnesses:
+        skills_dir, _ = HARNESS_PATHS[harness]
+        if skills_dir in checked:
+            continue
+        checked.add(skills_dir)
+        for skill in SKILLS:
+            entry = project / skills_dir / skill.name / "SKILL.md"
+            if not entry.is_file():
+                raise ValueError(f"Install this project skill first: {entry}")
+        core = project / skills_dir / SKILL.name
+        required = [Path("references/artifacts.md")]
+        required.extend(role.relative_to(SKILL) for role in (SKILL / "agents").glob("*.md"))
+        for relative in required:
+            if not (core / relative).is_file():
+                raise ValueError(f"Installed PaperOrchestra is missing {core / relative}")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("harness", choices=(*HARNESS_PATHS, "all"))
     parser.add_argument("--project", type=Path, default=Path.cwd())
+    parser.add_argument("--agents-only", action="store_true",
+                        help="Register native agents alongside skills already installed in the project")
     args = parser.parse_args()
     project = args.project.resolve()
     if not project.is_dir():
         parser.error(f"Project directory does not exist: {project}")
     harnesses = HARNESS_PATHS if args.harness == "all" else (args.harness,)
     try:
-        files = installation(harnesses)
+        if args.agents_only:
+            check_installed_skills(project, harnesses)
+        files = installation(harnesses, agents_only=args.agents_only)
         added = install(project, files)
     except (OSError, ValueError) as error:
         parser.error(str(error))
